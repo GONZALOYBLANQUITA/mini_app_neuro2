@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Neuraxtrain – Mini App Nivel Medio</title>
+
+<style>
+    :root {
+        --azul: #6fb7d6;
+        --azul-oscuro: #3e7a96;
+        --coral: #ee8c84;
+        --amarillo: #f7d983;
+        --verde: #8dbf87;
+        --fondo: #f5f5f5;
+        --texto: #333333;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: var(--fondo);
+        color: var(--texto);
+    }
+
+    header {
+        background: linear-gradient(135deg, var(--azul), var(--coral), var(--amarillo));
+        padding: 18px 16px 14px;
+        color: #ffffff;
+        text-align: center;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        letter-spacing: 0.03em;
+    }
+
+    header p {
+        margin: 4px 0 0;
+        font-size: 0.95rem;
+    }
+
+    .app-wrapper {
+        max-width: 1080px;
+        margin: 16px auto 24px;
+        padding: 0 12px;
+        display: grid;
+        grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    @media (max-width: 800px) {
+        .app-wrapper { grid-template-columns: 1fr; }
+    }
+
+    /* MENÚ LATERAL */
+    .menu-panel {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 14px 14px 10px;
+        box-shadow: 0 2px 7px rgba(0,0,0,0.12);
+    }
+
+    .menu-title {
+        font-weight: 700;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--azul-oscuro);
+    }
+
+    .menu-title span.icon { font-size: 1.3rem; }
+
+    .menu-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .menu-btn {
+        border: none;
+        border-radius: 12px;
+        padding: 10px 8px;
+        font-size: 0.9rem;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        cursor: pointer;
+        background: #f9fbfc;
+        color: var(--texto);
+        box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s;
+    }
+
+    .menu-btn span.icon { font-size: 1.2rem; }
+
+    .menu-btn span.label-main { font-weight: 600; }
+
+    .menu-btn span.label-sub {
+        font-size: 0.75rem;
+        color: #666;
+    }
+
+    .menu-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        background: #ffffff;
+    }
+
+    .menu-btn.active {
+        border: 2px solid var(--azul);
+        background: #ffffff;
+    }
+
+    .menu-footer {
+        margin-top: 12px;
+        padding: 10px;
+        border-radius: 12px;
+        background: rgba(111,183,214,0.08);
+        font-size: 0.8rem;
+        line-height: 1.35;
+    }
+
+    .menu-footer strong { color: var(--coral); }
+
+    /* PANEL DE CONTENIDO */
+    .content-panel {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 16px 16px 20px;
+        box-shadow: 0 2px 7px rgba(0,0,0,0.12);
+        min-height: 380px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .section {
+        display: none;
+        animation: fadeIn 0.25s ease;
+    }
+
+    .section.active { display: block; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to   { opacity: 1; transform: translateY(0);   }
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .section-header .icon { font-size: 1.6rem; }
+
+    .section-header h2 {
+        margin: 0;
+        font-size: 1.3rem;
+        color: var(--azul-oscuro);
+    }
+
+    .section-header p {
+        margin: 2px 0 0;
+        font-size: 0.85rem;
+        color: #777;
+    }
+
+    .tag-level {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        background: var(--amarillo);
+        color: #5d4b07;
+        margin-left: auto;
+    }
+
+    .pill {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(141,191,135,0.16);
+        color: #41663b;
+        font-size: 0.73rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .hint {
+        font-size: 0.8rem;
+        color: #666;
+        margin: 6px 0 10px;
+    }
+
+    .card-activity {
+        border-radius: 14px;
+        padding: 12px 12px 10px;
+        background: linear-gradient(135deg, rgba(111,183,214,0.06), rgba(238,140,132,0.06));
+        margin-bottom: 12px;
+    }
+
+    .card-activity h3 {
+        margin: 0 0 4px;
+        font-size: 1rem;
+        color: var(--coral);
+    }
+
+    .card-activity p {
+        margin: 4px 0 4px;
+        font-size: 0.9rem;
+    }
+
+    .avatar-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 10px;
+        margin-top: 8px;
+    }
+
+    @media (max-width: 700px) {
+        .avatar-grid { grid-template-columns: 1fr; }
+    }
+
+    .avatar-card {
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 10px;
+        border: 1px solid #e2e2e2;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+    }
+
+    .avatar-icon { font-size: 2rem; margin-bottom: 4px; }
+
+    .avatar-name {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--coral);
+    }
+
+    .avatar-detail { font-size: 0.8rem; color: #666; }
+
+    .input-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    @media (max-width: 600px) {
+        .input-row { grid-template-columns: 1fr; }
+    }
+
+    label {
+        font-size: 0.85rem;
+        display: block;
+        margin-bottom: 3px;
+        color: #555;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 7px 8px;
+        font-size: 0.9rem;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        outline: none;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        border-color: var(--azul);
+        box-shadow: 0 0 0 2px rgba(111,183,214,0.18);
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 72px;
+    }
+
+    .list-two {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 8px;
+    }
+
+    @media (max-width: 650px) {
+        .list-two { grid-template-columns: 1fr; }
+    }
+
+    .btn {
+        border: none;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--azul);
+        color: #fff;
+    }
+
+    .btn.secondary { background: var(--verde); }
+
+    .btn.small {
+        font-size: 0.8rem;
+        padding: 5px 10px;
+    }
+
+    .result {
+        margin-top: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--azul-oscuro);
+    }
+
+    .triangles-bg {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.12;
+        background-image:
+            linear-gradient(135deg, #6fb7d6 25%, transparent 25%),
+            linear-gradient(225deg, #ee8c84 25%, transparent 25%),
+            linear-gradient(45deg, #f7d983 25%, transparent 25%),
+            linear-gradient(315deg, #8dbf87 25%, #f5f5f5 25%);
+        background-position: 10px 0, 10px 0, 0 0, 0 0;
+        background-size: 28px 28px;
+        z-index: 0;
+    }
+
+    .section-content { position: relative; z-index: 1; }
+
+    /* CHIPS Y CUADRÍCULAS */
+    .chips-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 8px 0 4px;
+    }
+
+    .chip-option {
+        flex: 1 1 130px;
+        min-width: 120px;
+        border-radius: 12px;
+        padding: 8px;
+        text-align: center;
+        font-size: 0.9rem;
+        background: #ffffff;
+        border: 1px solid #ddd;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .chip-option .emoji { font-size: 1.4rem; }
+
+    .chip-option.selected {
+        border-color: var(--azul);
+        box-shadow: 0 0 0 2px rgba(111,183,214,0.35);
+        background: #f7fbff;
+    }
+
+    .symbols-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0,1fr));
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+        .symbols-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    }
+
+    .symbol-btn,
+    .numrepet-btn {
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        background: #ffffff;
+        padding: 6px 0;
+        cursor: pointer;
+        font-size: 1rem;
+    }
+
+    .symbol-btn.selected,
+    .numrepet-btn.selected {
+        background: #fff8d7;
+        border-color: var(--amarillo);
+        box-shadow: 0 0 0 2px rgba(247,217,131,0.6);
+    }
+
+    .num-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0,1fr));
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    @media (max-width: 600px) {
+        .num-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    }
+
+    .numrepet-btn {
+        font-size: 0.95rem;
+        padding: 6px 4px;
+    }
+
+    .footer-app {
+        max-width: 1080px;
+        margin: 0 auto 12px;
+        padding: 10px 12px 14px;
+        font-size: 0.78rem;
+        color: #555;
+    }
+
+    .footer-app strong { color: var(--azul-oscuro); }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>NEURAXTRAIN · Nivel Medio</h1>
+    <p>Mini app de estimulación cognitiva para adultos mayores</p>
+</header>
+
+<div class="app-wrapper">
+    <!-- MENÚ -->
+    <aside class="menu-panel">
+        <div class="menu-title">
+            <span class="icon">🧩</span>
+            <span>Elige un tipo de ejercicio</span>
+        </div>
+
+        <div class="menu-grid">
+            <button class="menu-btn active" data-target="sec-bienvenida-medio">
+                <span class="icon">🏠</span>
+                <span class="label-main">Inicio</span>
+                <span class="label-sub">Recomendaciones</span>
+            </button>
+
+            <button class="menu-btn" data-target="sec-mem-personas">
+                <span class="icon">👥</span>
+                <span class="label-main">Memoria</span>
+                <span class="label-sub">Personas y detalles</span>
+            </button>
+
+            <button class="menu-btn" data-target="sec-mem-objetos">
+                <span class="icon">🧺</span>
+                <span class="label-main">Memoria</span>
+                <span class="label-sub">Objetos</span>
+            </button>
+
+            <button class="menu-btn" data-target="sec-atencion-numeros">
+                <span class="icon">🔢</span>
+                <span class="label-main">Atención</span>
+                <span class="label-sub">Números repetidos</span>
+            </button>
+
+            <button class="menu-btn" data-target="sec-lenguaje-cristal">
+                <span class="icon">🍷</span>
+                <span class="label-main">Lenguaje</span>
+                <span class="label-sub">Objetos de cristal</span>
+            </button>
+
+            <button class="menu-btn" data-target="sec-calculo-series">
+                <span class="icon">🧮</span>
+                <span class="label-main">Cálculo</span>
+                <span class="label-sub">Series y operaciones</span>
+            </button>
+
+            <button class="menu-btn" data-target="sec-colores-palabras">
+                <span class="icon">🎨</span>
+                <span class="label-main">Colores</span>
+                <span class="label-sub">Lenguaje / Gnosis</span>
+            </button>
+
+            <button class="menu-btn" data-target="sec-rastreo-visual">
+                <span class="icon">📚</span>
+                <span class="label-main">Rastreo</span>
+                <span class="label-sub">Buscar libros</span>
+            </button>
+        </div>
+
+        <div class="menu-footer">
+            <strong>Consejo Nivel Medio:</strong><br>
+            El paciente debería intentar trabajar de forma lo más autónoma posible,
+            con supervisión amable del cuidador, en sesiones cortas y frecuentes.
+        </div>
+    </aside>
+
+    <!-- CONTENIDO -->
+    <main class="content-panel">
+        <div class="triangles-bg"></div>
+
+        <!-- BIENVENIDA -->
+        <section id="sec-bienvenida-medio" class="section active">
+            <div class="section-content">
+                <div class="section-header">
+                    <span class="icon">🏠</span>
+                    <div>
+                        <h2>Bienvenido/a a Neuraxtrain – Nivel Medio</h2>
+                        <p>Ejercicios basados en el cuadernillo de Memoria y Atención.</p>
+                    </div>
+                    <span class="tag-level">Nivel Medio</span>
+                </div>
+
+                <span class="pill">Recomendado para: adultos mayores con buena escolaridad básica</span>
+
+                <p class="hint">
+                    Inspirado en las pautas de uso del cuadernillo original: sesiones
+                    cortas, ambiente agradable y foco en disfrutar del ejercicio, no en la
+                    “nota”.
+                </p>
+
+                <div class="card-activity">
+                    <h3>Cómo trabajar con esta mini app</h3>
+                    <ul style="margin:6px 0 4px; padding-left:18px; font-size:0.9rem;">
+                        <li>Escoge un módulo en el menú de la izquierda (Memoria, Atención, Cálculo, etc.).</li>
+                        <li>Lee la consigna en voz alta. Si es necesario, repítela con calma.</li>
+                        <li>Permite que la persona responda a su ritmo, sin corregir de forma brusca.</li>
+                        <li>Si se cansa, es mejor dejar el ejercicio y retomarlo otro día.</li>
+                    </ul>
+                </div>
+
+                <div class="card-activity">
+                    <h3>Registro opcional para el cuidador</h3>
+                    <p style="font-size:0.9rem;">
+                        Anote la fecha y el estado de ánimo del paciente tras cada
+                        sesión (tranquilo, animado, cansado, frustrado), así como los
+                        módulos trabajados.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- MEMORIA PERSONAS -->
+        <section id="sec-mem-personas" class="section">
+            <div class="section-content">
+                <div class="section-header">
+                    <span class="icon">👥</span>
+                    <div>
+                        <h2>Memoria de personas</h2>
+                        <p>Mónica, Alba, Roberto y Raúl.</p>
+                    </div>
+                    <span class="tag-level">Memoria · Nivel Medio</span>
+                </div>
+
+                <span class="pill">Habilidad: memoria episódica · detalles biográficos</span>
+                <p class="hint">
+                    Inspirado en el ejercicio de recordar los datos de cuatro personas
+                    (nombre, edad, gustos, trabajo).
+                </p>
+
+                <div class="card-activity" id="memper-fase1">
+                    <h3>1. Mira y crea una historia</h3>
+                    <p style="font-size:0.9rem;">
+                        Miren juntos las tarjetas. Cree una historia que las una
+                        (por ejemplo, “trabajan en la misma empresa” o “viajan en el
+                        mismo tren cada mañana”).
+                    </p>
+
+                    <div class="avatar-grid">
+                        <div class="avatar-card">
+                            <div class="avatar-icon">👩‍🦰</div>
+                            <div class="avatar-name">MÓNICA</div>
+                            <div class="avatar-detail">
+                                50 años · Le gusta leer · Responsable creativa.
+                            </div>
+                        </div>
+                        <div class="avatar-card">
+                            <div class="avatar-icon">👩🏻</div>
+                            <div class="avatar-name">ALBA</div>
+                            <div class="avatar-detail">
+                                26 años · Le gusta Cádiz · Trabaja con medios de comunicación.
+                            </div>
+                        </div>
+                        <div class="avatar-card">
+                            <div class="avatar-icon">👨🏽</div>
+                            <div class="avatar-name">ROBERTO</div>
+                            <div class="avatar-detail">
+                                55 años · Le gusta viajar · Servicios comerciales.
+                            </div>
+                        </div>
+                        <div class="avatar-card">
+                            <div class="avatar-icon">🧔🏻</div>
+                            <div class="avatar-name">RAÚL</div>
+                            <div class="avatar-detail">
+                                47 años · Le gusta ir en moto · Trabaja en ventas.
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn secondary small" type="button" onclick="empezarMemPersonas()">
+                        ▶️ Ocultar tarjetas y contestar
+                    </button>
+                </div>
+
+                <div class="card-activity" id="memper-fase2" style="display:none;">
+                    <h3>2. Recuerde sin mirar</h3>
+                    <p class="hint">
+                        Intente recordar los nombres, edades y algún detalle de cada
+                        persona.
+                    </p>
+
+                    <div class="list-two">
+                        <div>
+                            <label>¿Cómo se llama la responsable creativa?</label>
+                            <input type="text" />
+                        </div>
+                        <div>
+                            <label>¿Quién trabaja con medios de comunicación?</label>
+                            <input type="text" />
+                        </div>
+                        <div>
+                            <label>¿Quién disfruta viajando?</label>
+                            <input type="text" />
+                        </div>
+                        <div>
+                            <label>¿Quién disfruta ir en moto?</label>
+                            <input type="text" />
+                        </div>
+                        <div>
+                            <label>Escriba alguna edad que recuerde.</label>
+                            <input type="text" />
+                        </div>
+                        <div>
+                            <label>Escriba un detalle más que recuerde.</label>
+                            <textarea></textarea>
+                        </div>
+                    </div>
+
+                    <button class="btn small" type="button" onclick="mostrarTarjetasPersonas()">
+                        👁️ Ver de nuevo las tarjetas
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MEMORIA OBJETOS -->
+        <section id="sec-mem-objetos" class="section">
+            <div class="section-content">
+                <div class="section-header">
+                    <span class="icon">🧺</span>
+                    <div>
+                        <h2>Memoria de objetos</h2>
+                        <p>Observe, luego enumere.</p>
+                    </div>
+                    <span class="tag-level">Memoria · Nivel Medio</span>
+                </div>
+
+                <span class="pill">Habilidad: memoria visual y estrategias</span>
+                <p class="hint">
+                    Inspirado en la lámina de 10 objetos del cuadernillo (memoria de
+                    lista visual).
+                </p>
+
+                <div class="card-activity" id="memobj-fase1">
+                    <h3>1. Observe los objetos</h3>
+                    <p style="font-size:0.9rem;">
+                        Mire esta “mesa” llena de objetos. Puede inventar una historia
+                        para recordarlos mejor.
+                    </p>
+
+                    <div class="symbols-grid" style="background:#ffffff;border-radius:12px;padding:8px;">
+                        <div style="text-align:center;font-size:1.6rem;">📘</div>
+                        <div style="text-align:center;font-size:1.6rem;">🔒</div>
+                        <div style="text-align:center;font-size:1.6rem;">🕶️</div>
+                        <div style="text-align:center;font-size:1.6rem;">🍎</div>
+                        <div style="text-align:center;font-size:1.6rem;">☕</div>
+
+                        <div style="text-align:center;font-size:1.6rem;">👜</div>
+                        <div style="text-align:center;font-size:1.6rem;">🖊️</div>
+                        <div style="text-align:center;font-size:1.6rem;">⌚</div>
+                        <div style="text-align:center;font-size:1.6rem;">🧴</div>
+                        <div style="text-align:center;font-size:1.6rem;">📷</div>
+                    </div>
+
+                    <p style="font-size:0.85rem;margin-top:6px;">
+                        Cuidador: puede dar 30–45 segundos para observar y después
+                        pasar a la siguiente parte.
+                    </p>
+
+                    <button class="btn secondary small" type="button" onclick="empezarMemObjetos()">
+                        ▶️ Ocultar objetos y recordar
+                    </button>
+                </div>
+
+                <div class="card-activity" id="memobj-fase2" style="display:none;">
+                    <h3>2. Enumere los objetos que recuerda</h3>
+                    <p class="hint">
+                        Puede escribir los nombres o dictarlos en voz alta al cuidador.
+                    </p>
+
+                    <textarea placeholder="Ejemplo: libro, candado, gafas, reloj..."></textarea>
+
+                    <button class="btn small" type="button" onclick="mostrarObjetosDeNuevo()">
+                        👁️ Ver de nuevo los objetos
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ATENCIÓN NÚMEROS REPETIDOS -->
+        <section id="sec-atencion-numeros" class="section">
+            <div class="section-content">
+                <div class="section-header">
+                    <span class="icon">🔢</span>
+                    <div>
+                        <h2>Atención: números repetidos</h2>
+                        <p>Marque los números que se repiten en cada fila.</p>
+                    </div>
+                    <span class="tag-level">Atención · Nivel Medio</span>
+                </div>
+
+                <span class="pill">Habilidad: atención sostenida · comparación</span>
+                <p class="hint">
+                    Adaptado del ejercicio en el que se compara la primera columna
+                    con el resto y se tachan los números repetidos.
+                </p>
+
+                <div class="card-activity">
+                    <h3>Marque los repetidos</h3>
+                    <p style="font-size:0.9rem;margin-bottom:6px;">
+                        En cada fila, haga clic en los números que crea que están
+                        repetidos respecto al primero.
+                    </p>
+
+                    <div id="grid-numeros" class="num-grid">
+                        <!-- Fila 1 -->
+                        <button class="numrepet-btn" data-row="1" data-index="0" data-ref="true">82325</button>
+                        <button class="numrepet-btn" data-row="1" data-index="1">82545</button>
+                        <button class="numrepet-btn" data-row="1" data-index="2">82735</button>
+                        <button class="numrepet-btn" data-row="1" data-index="3">82325</button>
+                        <button class="numrepet-btn" data-row="1" data-index="4">83325</button>
+
+                        <!-- Fila 2 -->
+                        <button class="numrepet-btn" data-row="2" data-index="0" data-ref="true">91348</button>
+                        <button class="numrepet-btn" data-row="2" data-index="1">91358</button>
+                        <button class="numrepet-btn" data-row="2" data-index="2">92348</button>
+                        <button class="numrepet-btn" data-row="2" data-index="3">74625</button>
+                        <button class="numrepet-btn" data-row="2" data-index="4">91348</button>
+
+                        <!-- Fila 3 -->
+                        <button class="numrepet-btn" data-row="3" data-index="0" data-ref="true">12712</button>
+                        <button class="numrepet-btn" data-row="3" data-index="1">12212</button>
+                        <button class="numrepet-btn" data-row="3" data-index="2">12712</button>
+                        <button class="numrepet-btn" data-row="3" data-index="3">12812</button>
+                        <button class="numrepet-btn" data-row="3" data-index="4">74512</button>
+
+                        <!-- Fila 4 -->
+                        <button class="numrepet-btn" data-row="4" data-index="0" data-ref="true">32684</button>
+                        <button class="numrepet-btn" data-row="4" data-index="1">32644</button>
+                        <button class="numrepet-btn" data-row="4" data-index="2">31684</button>
+                        <button class="numrepet-btn" data-row="4" data-index="3">47512</button>
+                        <button class="numrepet-btn" data-row="4" data-index="4">32684</button>
+
+                        <!-- Fila 5 -->
+                        <button class="numrepet-btn" data-row="5" data-index="0" data-ref="true">29435</button>
+                        <button class="numrepet-btn" data-row="5" data-index="1">29445</button>
+                        <button class="numrepet-btn" data-row="5" data-index="2">29434</button>
+                        <button class="numrepet-btn" data-row="5" data-index="3">29435</button>
+                        <button class="numrepet-btn" data-row="5" data-index="4">29935</button>
+                    </div>
+
+                    <button class="btn small" type="button" onclick="revisarNumerosRepetidos()">
+                        ✅ Revisar
+                    </button>
+                    <p id="resultado-numeros" class="result"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- LENGUAJE: OBJETOS DE CRISTAL -->
+        <section id="sec-lenguaje-cristal" class="section">
+            <div class="section-content">
+                <div class="section-header">
+                    <span class="icon">🍷</span>
+                    <div>
+                        <h2>Lenguaje: objetos de cristal</h2>
+                        <p>Producción de vocabulario.</p>
+                    </div>
+                    <span class="tag-level">Lenguaje · Nivel Medio</span>
+                </div>
+
+                <span class="pill">Habilidad: vocabulario semántico</span>
+                <p class="hint">
+                    Basado en el ejercicio “Escriba 12 nombres de objetos de cristal”.
+                </p>
+
+                <div class="card-activity">
+                    <h3>Escriba objetos de cristal</h3>
+                    <p style="font-size:0.9rem;">
+                        Ejemplos: vaso, copa, plato de cristal, jarrón, bombonera...
+                        Escriba cada objeto separado por comas.
+                    </p>
+
+                    <textarea id="texto-cristal" placeholder="Ejemplo: vaso, copa, jarrón, botella..."></textarea>
+
+                    <button class="btn small" type="button" onclick="contarCristal()">
+                        🔍 Contar palabras
+                    </button>
+                    <p id="resultado-cristal" class="result"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CÁLCULO: SERIES Y OPERACIONES -->
+        <section id="sec-calculo-series" class="section">
+            <div class="section-content">
+                <div class="section-header">
+                    <span class="icon">🧮</span>
+                    <div>
+                        <h2>Cálculo: series y operaciones</h2>
+                        <p>Series descendentes y pequeñas cuentas.</p>
+                    </div>
+                    <span class="tag-level">Cálculo · Nivel Medio</span>
+                </div>
+
+                <span class="pill">Habilidad: cálculo mental · razonamiento</span>
+                <p class="hint">
+                    Inspirado en las series 50→6 de 2 en 2 y otros ejercicios de cálculo.
+                </p>
+
+                <div class="card-activity">
+                    <h3>1. Serie del 50 al 6 (de 2 en 2)</h3>
+                    <p style="font-size:0.9rem;">Complete los números que faltan:</p>
+
+                    <div class="input-row">
+                        <div>
+                            <label>50 · 48 · 46 · <b>__</b> · <b>__</b> · 38 · 36 · 34 · <b>__</b> · 30 · 28 · 26 · <b>__</b> · 22 · 20 · 18 · 16 · 14 · 12 · 10 · 8 · 6</label>
+                            <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px;">
+                                <input type="number" data-solnum="44" placeholder="44" />
+                                <input type="number" data-solnum="42" placeholder="42" />
+                                <input type="number" data-solnum="32" placeholder="32" />
+                                <input type="number" data-solnum="24" placeholder="24" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-activity">
+                    <h3>2. Operaciones sencillas</h3>
+                    <p style="font-size:0.9rem;">Resuelva las siguientes cuentas:</p>
+
+                    <div class="list-two">
+                        <div>
+                            <label>a) 235 + 418 =</label>
+                            <input type="number" data-solnum="653" />
+                        </div>
+                        <div>
+                            <label>b) 900 − 275 =</label>
+                            <input type="number" data-solnum="625" />
+                        </div>
+                        <div>
+                            <label>c) 47 + 36 =</label>
+                            <input type="number" data-solnum="83" />
+                        </div>
+                        <div>
+                            <label>d) 120 − 48 =</label>
+                            <input type="number" data-solnum="72" />
+                        </div>
+                    </div>
+
+                    <button class="btn small" type="button" onclick="corregirCalculoMedio()">
+                        ✅ Corregir
+                    </button>
+                    <p id="resultado-calculo-medio" class="result"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLORES Y PALABRAS -->
+        <section id="sec-colores-palabras" class="section">
+            <div class="section-content">
+                <div class="section-header">
+                    <span class="icon">🎨</span>
+                    <div>
+                        <h2>Colores y palabras</h2>
+                        <p>Lenguaje y gnosis de colores.</p>
+                    </div>
+                    <span class="tag-level">Lenguaje / Gnosis</span>
+                </div>
+
+                <span class="pill">Habilidad: asociación palabra–color</span>
+                <p class="hint">
+                    Inspirado en el ejercicio de unir palabras como “mar, plátano,
+                    césped…” con su color.
+                </p>
+
+                <div class="card-activity">
+                    <h3>Empareje cada palabra con su color</h3>
+
+                    <div class="list-two">
+                        <div>
+                            <label>MAR</label>
+                            <select data-color="AZUL">
+                                <option value="">Seleccione color</option>
+                                <option>AZUL</option>
+                                <option>VERDE</option>
+                                <option>ROJO</option>
+                                <option>AMARILLO</option>
+                                <option>NARANJA</option>
+                                <option>ROSA</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>PLÁTANO</label>
+                            <select data-color="AMARILLO">
+                                <option value="">Seleccione color</option>
+                                <option>AZUL</option>
+                                <option>VERDE</option>
+                                <option>ROJO</option>
+                                <option>AMARILLO</option>
+                                <option>NARANJA</option>
+                                <option>ROSA</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>CÉSPED</label>
+                            <select data-color="VERDE">
+                                <option value="">Seleccione color</option>
+                                <option>AZUL</option>
+                                <option>VERDE</option>
+                                <option>ROJO</option>
+                                <option>AMARILLO</option>
+                                <option>NARANJA</option>
+                                <option>ROSA</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>ZANAHORIA</label>
+                            <select data-color="NARANJA">
+                                <option value="">Seleccione color</option>
+                                <option>AZUL</option>
+                                <option>VERDE</option>
+                                <option>ROJO</option>
+                                <option>AMARILLO</option>
+                                <option>NARANJA</option>
+                                <option>ROSA</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>SANGRE</label>
+                            <select data-color="ROJO">
+                                <option value="">Seleccione color</option>
+                                <option>AZUL</option>
+                                <option>VERDE</option>
+                                <option>ROJO</option>
+                                <option>AMARILLO</option>
+                                <option>NARANJA</option>
+                                <option>ROSA</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>FLOR</label>
+                            <select data-color="ROSA">
+                                <option value="">Seleccione color</option>
+                                <option>AZUL</option>
+                                <option>VERDE</option>
+                                <option>ROJO</option>
+                                <option>AMARILLO</option>
+                                <option>NARANJA</option>
+                                <option>ROSA</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn small" type="button" onclick="corregirColores()">
+                        ✅ Corregir
+                    </button>
+                    <p id="resultado-colores" class="result"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- RASTREO VISUAL: LIBROS -->
+        <section id="sec-rastreo-visual" class="section">
+            <div class="section-content">
+                <div class="section-header">
+                    <span class="icon">📚</span>
+                    <div>
+                        <h2>Rastreo visual: libros</h2>
+                        <p>Marque todos los libros que encuentre.</p>
+                    </div>
+                    <span class="tag-level">Rastreo visual · Atención</span>
+                </div>
+
+                <span class="pill">Habilidad: rastreo y conteo</span>
+                <p class="hint">
+                    Ejercicio de buscar un símbolo concreto (libro) entre muchos
+                    estímulos.
+                </p>
+
+                <div class="card-activity">
+                    <h3>Marque todos los 📚</h3>
+                    <p style="font-size:0.9rem;margin-bottom:6px;">
+                        Haga clic sobre cada 📚 que vea. Luego pulse <b>Revisar</b>.
+                    </p>
+
+                    <div id="grid-libros" class="symbols-grid">
+                        <button class="symbol-btn" data-libro="true">📚</button>
+                        <button class="symbol-btn" data-libro="false">👜</button>
+                        <button class="symbol-btn" data-libro="false">🧢</button>
+                        <button class="symbol-btn" data-libro="true">📚</button>
+                        <button class="symbol-btn" data-libro="false">🔑</button>
+
+                        <button class="symbol-btn" data-libro="false">📷</button>
+                        <button class="symbol-btn" data-libro="true">📚</button>
+                        <button class="symbol-btn" data-libro="false">🍎</button>
+                        <button class="symbol-btn" data-libro="false">☕</button>
+                        <button class="symbol-btn" data-libro="true">📚</button>
+
+                        <button class="symbol-btn" data-libro="false">⌚</button>
+                        <button class="symbol-btn" data-libro="false">🎧</button>
+                        <button class="symbol-btn" data-libro="true">📚</button>
+                        <button class="symbol-btn" data-libro="false">🖊️</button>
+                        <button class="symbol-btn" data-libro="false">🪙</button>
+
+                        <button class="symbol-btn" data-libro="true">📚</button>
+                        <button class="symbol-btn" data-libro="false">💡</button>
+                        <button class="symbol-btn" data-libro="false">🧴</button>
+                        <button class="symbol-btn" data-libro="true">📚</button>
+                        <button class="symbol-btn" data-libro="false">📱</button>
+                    </div>
+
+                    <button class="btn small" type="button" onclick="revisarLibros()">
+                        ✅ Revisar
+                    </button>
+                    <p id="resultado-libros" class="result"></p>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<footer class="footer-app">
+    Material de referencia: <strong>NEURAXTRAIN · Memoria y Atención. Nivel Medio.</strong><br>
+    Laboratorios Neuraxpharm con la colaboración de la Unidad de Trastornos Cognitivos
+    (Sección de Neurología) del Hospital Universitario Infanta Leonor (Madrid).<br><br>
+    Versión digital adaptada para adultos mayores de la Cooperativa Cosmop por:
+    <strong>Lic. Gonzalo Buendia - Psicólogo y Blanquita - Co terapeuta. Diciembre 2025.</strong>
+</footer>
+
+<script>
+    // Navegación entre secciones
+    const menuButtons = document.querySelectorAll(".menu-btn");
+    const sections = document.querySelectorAll(".section");
+
+    menuButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const target = btn.getAttribute("data-target");
+            menuButtons.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            sections.forEach(sec => {
+                sec.classList.toggle("active", sec.id === target);
+            });
+        });
+    });
+
+    // MEMORIA PERSONAS
+    function empezarMemPersonas() {
+        document.getElementById("memper-fase1").style.display = "none";
+        document.getElementById("memper-fase2").style.display = "block";
+    }
+
+    function mostrarTarjetasPersonas() {
+        document.getElementById("memper-fase1").style.display = "block";
+        document.getElementById("memper-fase2").style.display = "none";
+    }
+
+    // MEMORIA OBJETOS
+    function empezarMemObjetos() {
+        document.getElementById("memobj-fase1").style.display = "none";
+        document.getElementById("memobj-fase2").style.display = "block";
+    }
+
+    function mostrarObjetosDeNuevo() {
+        document.getElementById("memobj-fase1").style.display = "block";
+        document.getElementById("memobj-fase2").style.display = "none";
+    }
+
+    // ATENCIÓN: NÚMEROS REPETIDOS
+    const numBtns = document.querySelectorAll(".numrepet-btn");
+    numBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            btn.classList.toggle("selected");
+        });
+    });
+
+    function revisarNumerosRepetidos() {
+        const filas = {
+            1: { repetidos: [3] }, // índices donde se repite el primero
+            2: { repetidos: [4] },
+            3: { repetidos: [2] },
+            4: { repetidos: [4] },
+            5: { repetidos: [3] }
+        };
+
+        let aciertos = 0;
+        let errores = 0;
+
+        Object.keys(filas).forEach(row => {
+            const esperados = filas[row].repetidos;
+            const botonesFila = Array.from(numBtns).filter(
+                b => b.getAttribute("data-row") === row
+            );
+            botonesFila.forEach(b => {
+                const idx = parseInt(b.getAttribute("data-index"), 10);
+                const sel = b.classList.contains("selected");
+                const esRepetido = esperados.includes(idx);
+                if (sel && esRepetido) aciertos++;
+                if (sel && !esRepetido) errores++;
+            });
+        });
+
+        document.getElementById("resultado-numeros").textContent =
+            "Has marcado correctamente " + aciertos +
+            " números repetidos y has marcado por error " + errores + ".";
+    }
+
+    // LENGUAJE: OBJETOS DE CRISTAL
+    function contarCristal() {
+        const texto = document.getElementById("texto-cristal").value;
+        if (!texto.trim()) {
+            document.getElementById("resultado-cristal").textContent =
+                "Todavía no has escrito nada.";
+            return;
+        }
+        const partes = texto
+            .split(/[,;\n]+/)
+            .map(t => t.trim())
+            .filter(t => t.length > 0);
+        document.getElementById("resultado-cristal").textContent =
+            "Has escrito " + partes.length + " palabras de cristal.";
+    }
+
+    // CÁLCULO: SERIES + OPERACIONES
+    function corregirCalculoMedio() {
+        const inputs = document.querySelectorAll("#sec-calculo-series input[type='number']");
+        let aciertos = 0;
+        let total = 0;
+
+        inputs.forEach(inp => {
+            const sol = parseInt(inp.getAttribute("data-solnum"), 10);
+            if (!isNaN(sol)) {
+                total++;
+                const val = parseInt(inp.value, 10);
+                if (!isNaN(val) && val === sol) {
+                    aciertos++;
+                    inp.style.borderColor = "#8dbf87";
+                } else {
+                    inp.style.borderColor = "#ee8c84";
+                }
+            }
+        });
+
+        document.getElementById("resultado-calculo-medio").textContent =
+            "Has acertado " + aciertos + " de " + total + " respuestas.";
+    }
+
+    // COLORES Y PALABRAS
+    function corregirColores() {
+        const selects = document.querySelectorAll("#sec-colores-palabras select");
+        let aciertos = 0;
+        let total = selects.length;
+
+        selects.forEach(sel => {
+            const correcto = sel.getAttribute("data-color");
+            if (sel.value === correcto) {
+                aciertos++;
+                sel.style.borderColor = "#8dbf87";
+            } else {
+                sel.style.borderColor = "#ee8c84";
+            }
+        });
+
+        document.getElementById("resultado-colores").textContent =
+            "Has acertado " + aciertos + " de " + total + " emparejamientos.";
+    }
+
+    // RASTREO VISUAL: LIBROS
+    const libroBtns = document.querySelectorAll("#grid-libros .symbol-btn");
+    libroBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            btn.classList.toggle("selected");
+        });
+    });
+
+    function revisarLibros() {
+        let totalLibros = 0;
+        let seleccionCorrecta = 0;
+        let seleccionIncorrecta = 0;
+
+        libroBtns.forEach(btn => {
+            const esLibro = btn.getAttribute("data-libro") === "true";
+            const sel = btn.classList.contains("selected");
+            if (esLibro) totalLibros++;
+            if (sel && esLibro) seleccionCorrecta++;
+            if (sel && !esLibro) seleccionIncorrecta++;
+        });
+
+        document.getElementById("resultado-libros").textContent =
+            "Libros totales: " + totalLibros +
+            ". Has marcado bien " + seleccionCorrecta +
+            " y por error " + seleccionIncorrecta + ".";
+    }
+</script>
+
+</body>
+</html>
